@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Priority Ranking - GenomeX Lab</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-surface">
+<header class="fixed top-0 left-0 right-0 h-16 bg-white border-b flex items-center px-6"><h1 class="font-bold">Priority Ranking</h1></header>
+<main class="pt-20 p-6 max-w-5xl mx-auto">
+  <div class="mb-6 flex justify-between items-end"><div><p class="text-sm uppercase text-gray-500">Target discovery</p><h2 class="text-3xl font-bold">Priority Ranking</h2></div><div class="flex gap-3"><div class="p-3 border rounded"><p class="text-xs">Total Candidates</p><p class="font-bold">1,204</p></div></div></div>
+  <div class="border rounded overflow-hidden">
+    <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b font-semibold"><div class="col-span-1">Rank</div><div class="col-span-4">Candidate Gene</div><div class="col-span-3">Primary Association</div><div class="col-span-2 text-right">Evidence</div><div class="col-span-2 text-right">Score</div></div>
+    <div id="priority-list" class="divide-y">Loading…</div>
+  </div>
+</main>
+<script>
+// Client-side priority ranking: aggregate candidates from bundled `data/evidence.json`
+async function loadPriorities(){
+  const el = document.getElementById('priority-list');
+  try{
+    const r = await fetch('data/evidence.json');
+    if(!r.ok) throw new Error('Could not load bundled data');
+    const all = await r.json();
+    const map = new Map();
+    // Aggregate candidates from each example
+    Object.values(all).forEach(example=>{
+      const primary = example.query || '';
+      (example.candidates||[]).forEach(c=>{
+        const key = c.gene;
+        const existing = map.get(key) || {gene:key, primary, supporting:0, contradictory:0, score:0};
+        existing.supporting += (c.supporting||0);
+        existing.contradictory += (c.contradictory||0);
+        existing.primary = existing.primary || primary;
+        map.set(key, existing);
+      })
+    });
+    // Compute score and sort
+    const items = Array.from(map.values()).map(it=>{
+      // simple scoring: supporting minus contradictory weighted
+      it.score = Math.round(it.supporting*1.2 - it.contradictory*0.8 + 50);
+      return it;
+    }).sort((a,b)=>b.score-a.score);
+    el.innerHTML = items.slice(0,200).map((it,idx)=>{
+      return `<div class="grid grid-cols-12 p-4 hover:bg-gray-50 cursor-pointer"><div class="col-span-1">${String(idx+1).padStart(2,'0')}</div><div class="col-span-4">${it.gene}</div><div class="col-span-3">${it.primary}</div><div class="col-span-2 text-right">${it.supporting} S • ${it.contradictory} C</div><div class="col-span-2 text-right font-bold">${it.score}</div></div>`
+    }).join('') || '<div class="p-4">No candidates found in bundled examples.</div>';
+  }catch(e){ el.textContent='Error loading priorities: '+e.message }
+}
+window.addEventListener('DOMContentLoaded', loadPriorities);
+</script>
+</body></html>

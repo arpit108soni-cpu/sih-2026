@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BioBridge Bharat - Research Question</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">tailwind.config = {darkMode: "class",theme: {extend: {colors: {primary: "#5d5f5f", secondary: "#006e2d", tertiary: "#bf0715", background: "#f8f9ff", surface: "#f8f9ff", "surface-container-lowest": "#ffffff", "surface-container-low": "#eff4ff", "surface-container-high": "#dce9ff", outline: "#747878"}, borderRadius: {DEFAULT: "0.125rem"}, spacing: {gutter: "20px"}, fontFamily: {Geist: ["Geist"]}}}};</script>
+<style>
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+</style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex relative overflow-x-hidden font-body-md text-body-md">
+<!-- NavigationDrawer -->
+<nav class="hidden md:flex flex-col border-r border-outline fixed left-0 top-0 h-full w-72 z-40 bg-surface shadow-sm">
+  <div class="p-5 border-b"><span class="font-bold text-lg">GenomeX Lab</span></div>
+  <div class="flex-1 p-4 flex flex-col gap-2">
+    <a href="index.html" class="bg-secondary-container text-on-secondary-container rounded-full px-4 py-3 flex items-center gap-2"> <span class="material-symbols-outlined filled">search</span> Research Question</a>
+    <a href="evidencemap.html" class="px-4 py-3 flex items-center gap-2"> <span class="material-symbols-outlined">network_node</span> Evidence Map</a>
+    <a href="singlecell.html" class="px-4 py-3 flex items-center gap-2"> <span class="material-symbols-outlined">science</span> Explorer</a>
+    <a href="dashboard.html" class="px-4 py-3 flex items-center gap-2"> <span class="material-symbols-outlined">dashboard</span> Dashboard</a>
+    <a href="priorities.html" class="mt-auto px-4 py-3 flex items-center gap-2"> <span class="material-symbols-outlined">assignment_late</span> Priority</a>
+  </div>
+</nav>
+<main class="flex-1 md:ml-72">
+  <header class="flex justify-between items-center px-6 h-16 border-b bg-white sticky top-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"> <span class="material-symbols-outlined">biotech</span></div>
+      <h1 class="text-xl font-bold">BioBridge Bharat</h1>
+    </div>
+    <div>
+      <button class="p-2 rounded-full"><span class="material-symbols-outlined">account_circle</span></button>
+    </div>
+  </header>
+  <div class="p-8 max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+      <h2 class="text-4xl font-bold">From promising discovery to validated evidence.</h2>
+      <p class="mt-3 text-gray-600">Interrogate literature, single-cell data and clinical evidence to prioritise discoveries for experimental validation.</p>
+    </div>
+    <div class="max-w-3xl mx-auto">
+      <div class="relative">
+        <input id="query-input" placeholder="What causes CAR-T resistance in multiple myeloma?" class="w-full border rounded-xl p-4 pr-28" />
+        <button id="synth-btn" class="absolute right-2 top-2 bg-black text-white px-4 py-2 rounded-lg">Synthesize</button>
+      </div>
+      <div id="example-list" class="mt-4 flex gap-2 justify-center"></div>
+    </div>
+    <section class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="col-span-2">
+        <h3 class="font-semibold">Recent Syntheses</h3>
+        <div class="mt-3 space-y-3">
+          <div class="p-4 border rounded">CAR-T Efficacy Mapping — <a href="evidencemap.html?qid=tp53_breast_cancer" class="text-blue-600">Open Canvas</a></div>
+          <div class="p-4 border rounded">Hepatic Toxicity Profiling — <a href="evidencemap.html?qid=brca1_ovarian_cancer" class="text-blue-600">Review Flags</a></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="font-semibold">Trending Biomarkers</h3>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <span class="px-2 py-1 border rounded">BRCA1</span>
+          <span class="px-2 py-1 border rounded">KRAS G12C</span>
+          <span class="px-2 py-1 border rounded">PD-L1</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<!-- Mobile Bottom Nav -->
+<nav class="fixed bottom-0 w-full md:hidden bg-white border-t flex justify-around p-2">
+  <a href="index.html" class="flex flex-col items-center"><span class="material-symbols-outlined">psychology</span><span class="text-xs">Query</span></a>
+  <a href="evidencemap.html" class="flex flex-col items-center"><span class="material-symbols-outlined">hub</span><span class="text-xs">Evidence</span></a>
+  <a href="dashboard.html" class="flex flex-col items-center"><span class="material-symbols-outlined">dashboard</span><span class="text-xs">Dashboard</span></a>
+  <a href="singlecell.html" class="flex flex-col items-center"><span class="material-symbols-outlined">biotech</span><span class="text-xs">Explorer</span></a>
+  <a href="priorities.html" class="flex flex-col items-center"><span class="material-symbols-outlined">assignment_late</span><span class="text-xs">Priority</span></a>
+</nav>
+<!-- Front-end demo script: uses predefined data and sessionStorage to simulate backend -->
+<script src="js/app.js"></script>
+</body></html>

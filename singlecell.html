@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GenomeX - Single-Cell Explorer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class",theme: {extend: {colors: {primary: "#5d5f5f", secondary: "#006e2d", tertiary: "#bf0715", background: "#f8f9ff", surface: "#f8f9ff", outline: "#747878"}}}};</script>
+<style>.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; } .tab-content { display: none; } .tab-content.active { display: block; }</style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased overflow-hidden flex h-screen">
+<nav class="hidden md:flex flex-col fixed left-0 top-0 h-full w-72 bg-surface border-r p-6">
+  <h2 class="font-headline-lg">GenomeX Lab</h2>
+  <div class="mt-6 flex flex-col gap-2">
+    <a href="index.html" class="px-4 py-2">Research Question</a>
+    <a href="evidencemap.html" class="px-4 py-2">Evidence Map</a>
+    <a href="singlecell.html" class="px-4 py-2 bg-secondary text-white rounded">Explorer</a>
+    <a href="dashboard.html" class="px-4 py-2">Dashboard</a>
+    <a href="priorities.html" class="px-4 py-2 mt-auto">Priority</a>
+  </div>
+</nav>
+<main class="flex-1 md:ml-72">
+  <header class="fixed top-0 left-0 md:left-[18rem] right-0 h-16 bg-white border-b flex items-center justify-between px-6">
+    <div class="flex items-center gap-4"><div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">GX</div><h1 class="font-bold">Single-Cell Pipeline</h1></div>
+    <div><button id="run-pipeline" class="px-4 py-2 bg-black text-white rounded" disabled>Execute Pipeline</button></div>
+  </header>
+  <div class="pt-20 p-6 space-y-6">
+    <section id="synthesis-context" class="hidden border rounded p-4 bg-white">
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-wide text-gray-500">Evidence-linked exploration</p>
+          <h3 id="context-title" class="text-lg font-bold">No synthesis context</h3>
+        </div>
+        <button id="use-uploaded-data" type="button" class="px-3 py-2 border rounded text-sm">Use uploaded matrix</button>
+      </div>
+      <div id="context-details" class="mt-3 text-sm text-gray-600"></div>
+    </section>
+    <section class="border rounded p-4">
+      <div id="drop-area" class="border-2 border-dashed p-6 text-center">
+        <p class="mb-2">Drag & drop raw counts matrix (supports .csv). For .loom/.h5ad, convert first.</p>
+        <input id="file-input" type="file" accept=".csv,.loom,.h5ad" class="hidden"/>
+        <div class="flex justify-center gap-2"><button id="choose-file" class="px-3 py-1 border rounded">Choose file</button><button id="clear-file" class="px-3 py-1 border rounded">Clear</button></div>
+        <div id="file-list" class="mt-3 text-sm text-gray-600">No file selected</div>
+        <div id="drop-help" class="mt-2 text-xs text-gray-500">After selecting a file, press <strong>Execute Pipeline</strong>. If a synthesis is active, the page will also generate a linked demo dataset automatically.</div>
+      </div>
+    </section>
+    <section class="grid lg:grid-cols-3 gap-6 h-[450px]">
+      <div class="col-span-2 border rounded p-4">
+        <div class="flex justify-between"><span>UMAP Projection</span><div class="flex gap-2"><button>zoom_in</button><button>zoom_out</button></div></div>
+        <div id="umap-container" class="relative h-full bg-white mt-3 overflow-hidden"></div>
+      </div>
+      <aside class="border rounded p-4">
+        <h4>Identified Clusters</h4>
+        <div class="mt-3 space-y-2"><div class="flex justify-between"><span>Cluster 0</span><span>2410</span></div><div class="flex justify-between"><span>Cluster 1</span><span>1892</span></div></div>
+      </aside>
+    </section>
+    <section class="border rounded p-4 min-h-[400px]">
+      <div class="flex gap-2 border-b pb-2"><button onclick="switchTab('markers', this)" class="border-b-2 border-black">Marker Gene ID</button><button onclick="switchTab('annotation', this)">Cell Type Annotation</button></div>
+      <div id="markers" class="tab-content active mt-4">
+        <table class="w-full border-collapse">
+          <thead><tr><th>Gene</th><th>Cluster</th><th>Avg Log2FC</th><th>Adj p-value</th><th>Validation</th></tr></thead>
+          <tbody>
+            <tr><td>CD3D</td><td>Cluster 0</td><td>2.84</td><td>1.2e-45</td><td>Strong</td></tr>
+            <tr><td>MS4A1</td><td>Cluster 1</td><td>3.12</td><td>8.4e-32</td><td>Verified</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="annotation" class="tab-content mt-4"><p class="text-center text-gray-600">Automated annotation model running. Awaiting consensus.</p></div>
+    </section>
+  </div>
+</main>
+<script>
+function switchTab(tabId, btn){ document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active')); document.getElementById(tabId).classList.add('active'); }
+
+function qs(name){ const u = location.search; return new URLSearchParams(u).get(name); }
+
+function setEvidenceContext(j){
+  const context = document.getElementById('synthesis-context');
+  const title = document.getElementById('context-title');
+  const details = document.getElementById('context-details');
+  if(!context || !title || !details) return;
+  const candidates = (j && j.candidates && j.candidates.length) ? j.candidates : [];
+  if(!j || !candidates.length){
+    context.classList.add('hidden');
+    return;
+  }
+  title.textContent = j.query || 'Evidence-linked target';
+  details.innerHTML = `
+    <div class="flex flex-wrap gap-2 mb-2">
+      ${(candidates || []).slice(0,4).map(c => `<span class="px-2 py-1 border rounded bg-gray-50">${c.gene}</span>`).join('')}
+    </div>
+    <div>Linked synthesis: <span class="font-semibold">${j.qid || 'demo'}</span> • ${j.evidence_score || 0}% evidence strength</div>
+  `;
+  context.classList.remove('hidden');
+}
+
+function detectGeneProfile(j){
+  const q = (j && (j.query || j.qid || '')) || '';
+  const text = q.toLowerCase();
+  if(text.includes('tp53') || text.includes('breast')) return {
+    genes: ['TP53','MDM2','MYC','BAX','CDKN1A','PTEN','CXCL9','GZMB'],
+    clusters: ['Tumor-like', 'Apoptosis-sensitive', 'Immune-rich', 'Stromal']
+  };
+  if(text.includes('kras') || text.includes('lung')) return {
+    genes: ['KRAS','NRAS','MAPK1','ERK1','MYC','EGR1','DUSP6','CXCR4'],
+    clusters: ['RAS-high', 'Proliferative', 'Immune', 'Stress']
+  };
+  if(text.includes('brca1') || text.includes('ovarian')) return {
+    genes: ['BRCA1','BRCA2','RAD51','PARP1','TP53','CCNE1','MKI67','CXCL8'],
+    clusters: ['DNA-repair', 'Proliferative', 'Immune', 'Fibrotic']
+  };
+  if(text.includes('pd-l1') || text.includes('melanoma') || text.includes('cd274')) return {
+    genes: ['CD274','PDCD1','STAT1','CXCL9','IFNG','LAG3','HLA-DRA','IDO1'],
+    clusters: ['Checkpoint-high', 'Immune-activated', 'Exhausted', 'Stromal']
+  };
+  return {
+    genes: ['TP53','MDM2','MYC','CD8A','CXCL9','GZMB','LRP1','VEGFA'],
+    clusters: ['Tumor', 'Immune', 'Proliferative', 'Stromal']
+  };
+}
+
+function buildEvidenceDrivenMatrix(j){
+  const profile = detectGeneProfile(j);
+  const candidateGenes = (j && j.candidates ? j.candidates : []).map(c => c.gene).filter(Boolean);
+  const genes = Array.from(new Set(candidateGenes.concat(profile.genes))).slice(0, 8);
+  const cells = Array.from({length: 28}, (_, i) => `cell_${i + 1}`);
+  const matrix = {};
+  cells.forEach((cell, cellIndex) => {
+    const row = {};
+    genes.forEach((gene, geneIndex) => {
+      const candidate = (j && j.candidates || []).find(c => c.gene === gene);
+      const support = candidate ? (candidate.supporting || 0) : 12;
+      const base = ((cellIndex + 1) * 0.8) + ((geneIndex + 1) * 1.7) + (support / 22);
+      const signalBoost = gene.toLowerCase().includes('tp53') || gene.toLowerCase().includes('mdm2') || gene.toLowerCase().includes('kras') || gene.toLowerCase().includes('brca1') || gene.toLowerCase().includes('cd274') ? 4.8 : 2.2;
+      row[gene] = Number((base + signalBoost).toFixed(2));
+    });
+    matrix[cell] = row;
+  });
+  return { cells, genes, matrix, clusters: profile.clusters };
+}
+
+async function getEvidenceForExplorer(){
+  const qid = qs('qid') || sessionStorage.getItem('last-synthesis-qid');
+  if(!qid) return null;
+  const key = `synthesis:${qid}`;
+  const cached = sessionStorage.getItem(key);
+  if(cached) return JSON.parse(cached);
+  try{
+    const r = await fetch('data/evidence.json');
+    if(!r.ok) return null;
+    const all = await r.json();
+    return all[qid] || null;
+  }catch(e){ return null; }
+}
+
+// --- Single-cell demo pipeline (client-side) ---
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
+  const header = lines[0].split(',');
+  const cells = header.slice(1);
+  const genes = [];
+  const matrix = {};
+  for(let i=1;i<lines.length;i++){
+    const cols = lines[i].split(',');
+    const gene = cols[0];
+    genes.push(gene);
+    for(let j=1;j<cols.length;j++){
+      const cell = cells[j-1];
+      matrix[cell] = matrix[cell] || {};
+      matrix[cell][gene] = Number(cols[j]);
+    }
+  }
+  return {cells, genes, matrix};
+}
+
+function seedHash(str){ let h=0; for(let i=0;i<str.length;i++){ h = (h<<5)-h + str.charCodeAt(i); h |= 0 } return Math.abs(h); }
+
+function simulateClustering(data){
+  const clusters = {};
+  data.cells.forEach(c=>{ clusters[c] = seedHash(c) % 4 });
+  return clusters;
+}
+
+function renderUMAP(container, data, clusters){
+  container.innerHTML = '';
+  const colors = ['#5d5f5f','#006e2d','#bf0715','#c4c7c8'];
+  data.cells.forEach((cell,i)=>{
+    const el = document.createElement('div');
+    el.style.position='absolute'; el.style.width='8px'; el.style.height='8px'; el.style.borderRadius='50%';
+    el.style.background = colors[clusters[cell]];
+    el.style.left = (5 + (i*37 % 90)) + '%';
+    el.style.top = (5 + (seedHash(cell) % 90)) + '%';
+    el.title = cell + ' • cluster ' + clusters[cell];
+    container.appendChild(el);
+  });
+}
+
+function computeClusterCounts(clusters){ const counts = {}; Object.values(clusters).forEach(c=> counts[c]=(counts[c]||0)+1); return counts }
+
+function computeMarkers(data, clusters){
+  const geneSums = {}; const geneCounts = {};
+  Object.keys(data.matrix).forEach(cell=>{
+    const cl = clusters[cell]; const row = data.matrix[cell];
+    Object.keys(row).forEach(g=>{
+      geneSums[cl] = geneSums[cl] || {}; geneCounts[cl] = geneCounts[cl] || {};
+      geneSums[cl][g] = (geneSums[cl][g]||0) + row[g];
+      geneCounts[cl][g] = (geneCounts[cl][g]||0) + 1;
+    })
+  });
+  const markers = {};
+  Object.keys(geneSums).forEach(cl=>{
+    const arr = Object.keys(geneSums[cl]).map(g=>({gene:g,mean:geneSums[cl][g]/geneCounts[cl][g]})).sort((a,b)=>b.mean-a.mean);
+    markers[cl] = arr.slice(0,5);
+  });
+  return markers;
+}
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  const drop = document.getElementById('drop-area');
+  const fileInput = document.getElementById('file-input');
+  const choose = document.getElementById('choose-file');
+  const clearBtn = document.getElementById('clear-file');
+  const fileList = document.getElementById('file-list');
+  const runBtn = document.getElementById('run-pipeline');
+  const useUploadedBtn = document.getElementById('use-uploaded-data');
+  let currentFile = null;
+  let evidenceContext = null;
+
+  function renderDemoFromData(data, sourceLabel = 'simulated dataset'){
+    const clusterNames = data.clusters || ['Tumor', 'Immune', 'Proliferative', 'Stromal'];
+    const clusters = simulateClustering(data);
+    renderUMAP(document.getElementById('umap-container'), data, clusters);
+    const counts = computeClusterCounts(clusters);
+    const countsEl = document.querySelector('aside .mt-3');
+    countsEl.innerHTML = Object.keys(counts).map((c)=>{
+      const label = clusterNames[Number(c)] || `Cluster ${c}`;
+      return `<div class="flex justify-between"><span>${label}</span><span>${counts[c]}</span></div>`;
+    }).join('');
+    const markers = computeMarkers(data, clusters);
+    const tbody = document.querySelector('#markers tbody'); tbody.innerHTML = '';
+    Object.keys(markers).forEach(cl=>{ markers[cl].forEach(m=>{ const label = clusterNames[Number(cl)] || `Cluster ${cl}`; const row = `<tr><td>${m.gene}</td><td>${label}</td><td>${m.mean.toFixed(2)}</td><td>--</td><td>${sourceLabel}</td></tr>`; tbody.innerHTML += row }) });
+  }
+
+  function setFile(f){
+    currentFile = f;
+    fileList.textContent = f ? `${f.name} (${Math.round(f.size/1024)} KB)` : 'No file selected';
+    runBtn.disabled = !f;
+  }
+  choose.addEventListener('click', ()=> fileInput.click());
+  clearBtn.addEventListener('click', ()=>{ fileInput.value=''; setFile(null); document.getElementById('umap-container').innerHTML=''; });
+  fileInput.addEventListener('change', (ev)=>{ const f = ev.target.files[0]; setFile(f) });
+
+  ;['dragenter','dragover'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add('bg-gray-50') }));
+  ;['dragleave','drop'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove('bg-gray-50') }));
+  drop.addEventListener('drop', e=>{ const f = e.dataTransfer.files[0]; if(f) setFile(f) });
+
+  evidenceContext = await getEvidenceForExplorer();
+  if(evidenceContext){
+    setEvidenceContext(evidenceContext);
+    const demoData = buildEvidenceDrivenMatrix(evidenceContext);
+    fileList.textContent = `Evidence-linked demo for ${evidenceContext.query || 'selected synthesis'}`;
+    renderDemoFromData(demoData, 'evidence-linked');
+    runBtn.disabled = true;
+  }
+
+  if(useUploadedBtn){
+    useUploadedBtn.addEventListener('click', ()=> {
+      fileInput.click();
+      const context = document.getElementById('synthesis-context');
+      if(context) context.classList.remove('hidden');
+    });
+  }
+
+  runBtn.addEventListener('click', ()=>{
+    if(currentFile){
+      const reader = new FileReader();
+      reader.onload = function(){
+        try{
+          const txt = reader.result;
+          const data = parseCSV(txt);
+          renderDemoFromData(data, 'uploaded matrix');
+          if(evidenceContext){ setEvidenceContext(evidenceContext); }
+        }catch(e){ alert('Failed to process file: '+e.message) }
+      };
+      reader.readAsText(currentFile);
+      return;
+    }
+    if(evidenceContext){
+      const data = buildEvidenceDrivenMatrix(evidenceContext);
+      renderDemoFromData(data, 'evidence-linked');
+      return;
+    }
+    return alert('Please choose a CSV expression matrix first.');
+  });
+
+});
+</script>
+</body></html>
+</body></html>

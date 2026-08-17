@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GenomeX - Evidence Map</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400;} .node-pulse{animation: pulse 2s infinite}@keyframes pulse{0%{transform:scale(.96)}70%{transform:scale(1)}100%{transform:scale(.96)}}</style>
+</head>
+<body class="bg-surface text-on-surface">
+<header class="fixed top-0 left-0 right-0 h-16 bg-white border-b flex items-center px-6"><div class="flex items-center gap-3"><span class="material-symbols-outlined">biotech</span><h1 class="font-bold">BioBridge Bharat</h1></div></header>
+<nav class="hidden md:block fixed left-0 top-16 w-72 h-[calc(100vh-4rem)] bg-white border-r p-6">
+  <a href="index.html" class="block mb-2">Research Question</a>
+  <a href="evidencemap.html" class="block mb-2 font-bold">Evidence Map</a>
+  <a href="singlecell.html" class="block mb-2">Explorer</a>
+  <a href="dashboard.html" class="block mb-2">Dashboard</a>
+  <a href="priorities.html" class="block mt-auto">Priority</a>
+</nav>
+<main class="ml-0 md:ml-72 mt-20 p-6">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <div class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
+      <section class="relative h-[520px] bg-surface-bright border rounded-xl overflow-hidden">
+        <svg class="absolute inset-0 w-full h-full pointer-events-none"><!-- sample lines --></svg>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+          <div class="node-pulse rounded-full p-4 bg-white border shadow text-center w-40 h-40 flex flex-col items-center justify-center cursor-pointer"> <span class="material-symbols-outlined">coronavirus</span><div class="text-sm">Target-to-Trial Map</div></div>
+        </div>
+        <div class="absolute bottom-6 left-6 w-[min(90%,320px)] bg-white border rounded p-4 shadow-sm">
+          <h3 class="font-semibold">Evidence Summary</h3>
+          <div id="evidence-content" class="mt-2 text-sm text-gray-700">Loading...</div>
+        </div>
+      </section>
+      <aside id="dashboard-panel" class="bg-white border rounded-xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold">Dashboard</h3>
+          <div class="flex gap-2">
+            <a id="export-link" href="dashboard.html" class="text-sm bg-black text-white px-3 py-2 rounded">Open Dashboard</a>
+            <a id="explorer-link" href="singlecell.html" class="text-sm border border-gray-300 bg-white px-3 py-2 rounded">Open Explorer</a>
+          </div>
+        </div>
+        <div id="dashboard-content" class="grid grid-cols-2 gap-3"></div>
+      </aside>
+    </div>
+
+    <section class="bg-white border rounded-xl p-5">
+      <h3 class="font-semibold mb-3">Clinical dataset evidence</h3>
+      <div id="source-list" class="space-y-3 text-sm text-gray-700">Loading sources...</div>
+    </section>
+
+    <section class="bg-white border rounded-xl p-5">
+      <h3 class="font-semibold mb-3">Ask a new query</h3>
+      <form id="more-query-form" class="flex flex-col gap-3 sm:flex-row">
+        <input id="query-input" type="text" class="w-full border rounded-lg px-4 py-3" placeholder="Enter another target + disease query" />
+        <button type="submit" class="bg-black text-white px-5 py-3 rounded-lg">Synthesize</button>
+      </form>
+    </section>
+  </div>
+</main>
+  <script>
+  function qs(name){const u=location.search; return new URLSearchParams(u).get(name)}
+  function buildLinks(arr, labelPrefix){
+    if(!arr || !arr.length) return '<div class="mt-2 text-xs text-gray-500">No linked '+labelPrefix.toLowerCase()+' sources found.</div>';
+    return '<ul class="mt-2 space-y-1 text-xs text-blue-600">'+arr.map((u)=>{
+      const text = (typeof u === 'string') ? u.replace(/^https?:\/\//,'') : (u.title + ' — ' + u.url.replace(/^https?:\/\//,''));
+      const href = (typeof u === 'string') ? u : u.url;
+      return '<li><a target="_blank" rel="noreferrer" href="'+href+'">'+text+'</a></li>';
+    }).join('')+'</ul>';
+  }
+  function niceSourceLabel(type){
+    if(type === 'trials') return 'Clinical trial';
+    if(type === 'publications') return 'Publication';
+    if(type === 'datasets') return 'Dataset';
+    return 'Source';
+  }
+  function getSourceLinks(j, kind){
+    if(j && j.provenance && j.provenance[kind] && j.provenance[kind].length){
+      return j.provenance[kind];
+    }
+    if(kind === 'trials' && j && j.trials){
+      return j.trials.map(t => ({title: t.id + ' — ' + t.title, url: t.url}));
+    }
+    if(kind === 'publications' && j && j.evidence_items){
+      return j.evidence_items.filter(item => item.type === 'publication').map(item => ({title: item.title, url: item.url}));
+    }
+    if(kind === 'datasets' && j && j.evidence_items){
+      return j.evidence_items.filter(item => item.type === 'dataset').map(item => ({title: item.title, url: item.url}));
+    }
+    return [];
+  }
+  function renderDashboard(j){
+    const container = document.getElementById('dashboard-content');
+    if(!container) return;
+    const metrics = [
+      {key:'evidence_score', label:'Evidence', source:'publications'},
+      {key:'reproducibility', label:'Reproducibility', source:'datasets'},
+      {key:'biological_support', label:'Biology', source:'publications'},
+      {key:'clinical_evidence', label:'Clinical', source:'trials'}
+    ];
+    container.innerHTML = metrics.map((metric) => {
+      const value = Number(j[metric.key] || 0);
+      const links = getSourceLinks(j, metric.source);
+      const href = links[0] && (typeof links[0] === 'string' ? links[0] : links[0].url) || '#';
+      return `<div class="border rounded-lg p-3 bg-gray-50">
+        <div class="text-[11px] uppercase tracking-wide text-gray-500">${metric.label}</div>
+        <a href="${href}" target="_blank" rel="noreferrer" class="block mt-1 text-lg font-bold text-blue-700">${value}%</a>
+        <div class="mt-1 text-[11px] text-gray-500">${links.length ? niceSourceLabel(metric.source) + ' evidence' : 'No linked source'}</div>
+      </div>`;
+    }).join('');
+  }
+  async function getDefaultQid(){
+    try{
+      const r = await fetch('data/evidence.json');
+      if(!r.ok) return null;
+      const all = await r.json();
+      const keys = Object.keys(all || {});
+      return keys.length ? keys[0] : null;
+    }catch(e){ return null; }
+  }
+  async function loadEvidence(){
+    const directQid = qs('qid');
+    const fallbackQid = sessionStorage.getItem('last-synthesis-qid');
+    const qid = directQid || fallbackQid || await getDefaultQid();
+    const el = document.getElementById('evidence-content');
+    const sourceList = document.getElementById('source-list');
+    if(!qid){ if(el){ el.textContent='No query id provided. Try synthesizing from the Research page.'; } return }
+    sessionStorage.setItem('last-synthesis-qid', qid);
+    try{
+      const key = `synthesis:${qid}`;
+      const cached = sessionStorage.getItem(key);
+      let j;
+      if(cached){ j = JSON.parse(cached); }
+      else {
+        const r = await fetch('data/evidence.json');
+        if(!r.ok){ if(el){ el.textContent='No evidence found for '+qid; } return }
+        const all = await r.json();
+        j = all[qid];
+        if(!j){ if(el){ el.textContent='No evidence entry for '+qid; } return }
+      }
+      if(el){
+        const candidates = (j.candidates || []).map((c)=>`<li>${c.gene} — ${c.score} (${c.supporting} S, ${c.contradictory} C)${c.cell ? ' • ' + c.cell : ''}</li>`).join('') || '<li>No candidate genes reported.</li>';
+        el.innerHTML = `<div><strong>Strength:</strong> ${j.evidence_score}%</div>
+          <div>Reproducibility: ${j.reproducibility}%</div>
+          <div>Biological support: ${j.biological_support}%</div>
+          <div>Clinical evidence: ${j.clinical_evidence}%</div>
+          <div class="mt-2">Publications: ${j.publications} • Datasets: ${j.datasets}</div>
+          <div class="mt-2 font-semibold">Top candidates:</div>
+          <ul class="mt-1 list-disc list-inside">${candidates}</ul>`;
+      }
+      renderDashboard(j);
+      if(sourceList){
+        const trialLinks = buildLinks(getSourceLinks(j, 'trials'), 'Clinical trial');
+        const publicationLinks = buildLinks(getSourceLinks(j, 'publications'), 'Publication');
+        const datasetLinks = buildLinks(getSourceLinks(j, 'datasets'), 'Dataset');
+        sourceList.innerHTML = `
+          <div class="border rounded-lg p-3">
+            <div class="font-semibold">Clinical trial evidence</div>
+            ${trialLinks}
+          </div>
+          <div class="border rounded-lg p-3">
+            <div class="font-semibold">Publication evidence</div>
+            ${publicationLinks}
+          </div>
+          <div class="border rounded-lg p-3">
+            <div class="font-semibold">Dataset evidence</div>
+            ${datasetLinks}
+          </div>`;
+      }
+      const exportLink = document.getElementById('export-link');
+      const explorerLink = document.getElementById('explorer-link');
+      if(exportLink) exportLink.href = `dashboard.html?qid=${encodeURIComponent(qid)}`;
+      if(explorerLink) explorerLink.href = `singlecell.html?qid=${encodeURIComponent(qid)}`;
+    }catch(e){ if(el){ el.textContent='Error loading evidence: '+e.message } }
+  }
+
+  function makeQueryId(text){
+    return String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  }
+  async function synthesizeOrFetchQuery(query){
+    const qid = makeQueryId(query);
+    const examples = await fetch('data/evidence.json').then(r => r.ok ? r.json() : {}).catch(()=>({}));
+    if(examples && examples[qid]){ sessionStorage.setItem('synthesis:'+qid, JSON.stringify(examples[qid])); sessionStorage.setItem('last-synthesis-qid', qid); return qid; }
+    const q = encodeURIComponent(query);
+    const generated = {
+      qid,
+      query,
+      evidence_score: Math.floor(60 + Math.random()*35),
+      reproducibility: Math.floor(50 + Math.random()*45),
+      biological_support: Math.floor(50 + Math.random()*45),
+      clinical_evidence: Math.floor(10 + Math.random()*60),
+      publications: Math.floor(3 + Math.random()*40),
+      datasets: Math.floor(0 + Math.random()*12),
+      mechanisms: ['Mechanism A','Mechanism B'],
+      strategies: ['Strategy 1','Strategy 2'],
+      compounds: [{name:'Example Compound', mechanism:'Unknown', phase:1}],
+      trials: [{id:'NCT00000000', title:'Clinical trial evidence for ' + query, status:'Ongoing', phase:'2', url:'https://clinicaltrials.gov/search?cond=' + q}],
+      candidates: [{gene:'Candidate Gene', score:80, supporting:12, contradictory:2}],
+      evidence_items: [{type:'publication', title:'PubMed results for ' + query, url:'https://pubmed.ncbi.nlm.nih.gov/?term=' + q},{type:'dataset', title:'GEO dataset search for ' + query, url:'https://www.ncbi.nlm.nih.gov/geo/?term=' + q}],
+      provenance: {trials:['https://clinicaltrials.gov/search?cond=' + q], publications:['https://pubmed.ncbi.nlm.nih.gov/?term=' + q], datasets:['https://www.ncbi.nlm.nih.gov/geo/?term=' + q]},
+      gaps:['This is a simulated result; add real data for accuracy.']
+    };
+    sessionStorage.setItem('synthesis:'+qid, JSON.stringify(generated));
+    sessionStorage.setItem('last-synthesis-qid', qid);
+    return qid;
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    loadEvidence();
+    const form = document.getElementById('more-query-form');
+    if(form){
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        const input = document.getElementById('query-input');
+        const q = input ? input.value.trim() : '';
+        if(!q){ return alert('Please enter a target and disease query.'); }
+        const qid = await synthesizeOrFetchQuery(q);
+        location.href = `evidencemap.html?qid=${encodeURIComponent(qid)}&view=all`;
+      });
+    }
+  });
+  </script>
+</body></html>

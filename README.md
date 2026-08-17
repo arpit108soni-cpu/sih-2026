@@ -1,47 +1,30 @@
-# BioBridge Bharat — Front-end Demo (Client-only)
+Single-cell demo datasets
 
-This repository now contains a purely static, client-side prototype for the BioBridge Bharat research decision-support UI. The goal is to showcase the Target-to-Trial Mapper and evidence synthesis UX without a running Python backend — all data is predefined and loaded locally or simulated in the browser.
+Included CSVs:
+- tp53_expression.csv (genes x cells)
+- tp53_meta.csv (cell metadata)
+- kras_expression.csv, kras_meta.csv
+- brca1_expression.csv, brca1_meta.csv
+- pdl1_expression.csv, pdl1_meta.csv
 
-Pages included:
+How to convert to .loom (recommended for many single-cell viewers):
 
-- `index.html` — Research Question / landing (interactive synthesize button)
-- `evidencemap.html` — Evidence Map visualization (loads synthesized data)
-- `singlecell.html` — Single-Cell Explorer demo
-- `dashboard.html` — Evidence Dashboard
-- `priorities.html` — Priority Ranking
-
-How the front-end demo works
-
-- The synthesize flow is implemented in `js/app.js`. When you enter a query (for example "TP53 + breast cancer") and click `Synthesize`, the app:
-	- Attempts to match the query to a bundled example in `data/evidence.json`.
-	- If a match is found, the predefined evidence object is stored in `sessionStorage` and the app navigates to the Evidence Map page.
-	- If no bundled example matches, the app generates a simulated synthesis object (with evidence scores, candidate genes, compounds, trials and gaps), stores it in `sessionStorage`, and navigates to the Evidence Map page.
-
-Data model (what's stored / shown)
-
-- `qid` — query identifier (slug of the query)
-- `query` — original query string
-- `evidence_score` — overall synthesis score (0–100)
-- `reproducibility`, `biological_support`, `clinical_evidence` — component scores
-- `publications`, `datasets` — counts
-- `mechanisms`, `strategies`, `compounds`, `trials`, `candidates`, `evidence_items`, `gaps` — structured arrays describing the evidence chain
-
-Bundled example
-
-- `data/evidence.json` contains a curated example for `TP53 + breast cancer` (key: `tp53_breast_cancer`). This demonstrates the full Target→Mechanism→Compound→Trial pipeline for judges and reviewers.
-
-Run the prototype
-
-Serve the folder as static files (any static server will do). Example using Python's builtin server:
+1) Create a Python virtualenv and install dependencies:
 
 ```bash
-# from the repository root
-python -m http.server 8000
-# then open http://localhost:8000/index.html in your browser
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install scanpy anndata loompy
 ```
 
-Notes for future development
+2) Run the included converter script (example):
 
-- This front-end demo intentionally simulates backend behavior so the UI looks and feels like a tech platform. To connect a real backend later, replace the `synthesizeQuery` implementation in `js/app.js` with API calls and remove the sessionStorage fallback.
-- The bundled data format is intentionally simple and documented above — add more entries to `data/evidence.json` to expand the demo.
+```bash
+python scripts/create_loom.py data/singlecell/tp53_expression.csv data/singlecell/tp53_meta.csv output/tp53.loom
+```
 
+3) Upload the generated `*.loom` file in the explorer UI.
+
+Notes:
+- The CSV expression matrices are genes x cells; the converter transposes them to cells x genes for AnnData.
+- If your viewer accepts plain CSV (expression + metadata), you can upload those directly.

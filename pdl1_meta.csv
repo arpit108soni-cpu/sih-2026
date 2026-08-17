@@ -1,0 +1,5 @@
+cell_id,sample,condition
+ct1,melanoma_tumor_1,PDL1_high
+ct2,melanoma_tumor_2,PDL1_high
+ct3,melanoma_tumor_3,PDL1_low
+ct4,melanoma_tumor_4,PDL1_high

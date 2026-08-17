@@ -1,0 +1,5 @@
+cell_id,sample,condition
+cell_A,breast_tumor_1,TP53_mutant
+cell_B,breast_tumor_2,TP53_mutant
+cell_C,breast_tumor_3,TP53_wildtype
+cell_D,breast_tumor_4,TP53_mutant

@@ -1,0 +1,5 @@
+cell_id,sample,condition
+cell_1,lung_tumor_1,KRAS_G12C
+cell_2,lung_tumor_2,KRAS_G12C
+cell_3,lung_tumor_3,KRAS_wildtype
+cell_4,lung_tumor_4,KRAS_G12C

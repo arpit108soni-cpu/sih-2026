@@ -1,0 +1,130 @@
+{
+  "tp53_breast_cancer": {
+    "qid": "tp53_breast_cancer",
+    "query": "TP53 + breast cancer",
+    "evidence_score": 92,
+    "reproducibility": 88,
+    "biological_support": 95,
+    "clinical_evidence": 42,
+    "publications": 124,
+    "datasets": 18,
+    "mechanisms": ["Loss of tumor suppressor activity","Dominant-negative TP53 mutants","Altered apoptosis signaling"],
+    "strategies": ["Small-molecule reactivators","MDM2 inhibitors","Synthetic lethality with PARP inhibitors"],
+    "compounds": [
+      {"name":"APR-246 (Eprenetapopt)", "mechanism":"p53 reactivation", "phase":2},
+      {"name":"Idasanutlin (RG7388)", "mechanism":"MDM2 inhibition", "phase":2},
+      {"name":"Olaparib","mechanism":"PARP inhibitor","phase":4}
+    ],
+    "trials": [
+      {"id":"NCT03268382","title":"APR-246 + PLD in high-grade serous ovarian cancer","status":"Completed","phase":"1/2","url":"https://clinicaltrials.gov/study/NCT03268382"},
+      {"id":"NCT03072043","title":"APR-246 + Azacitidine for TP53-mutant myeloid neoplasms","status":"Completed","phase":"1/2","url":"https://clinicaltrials.gov/study/NCT03072043"},
+      {"id":"NCT04383938","title":"APR-246 (Eprenetapopt) combination study in solid tumors","status":"Completed","phase":"1/2","url":"https://clinicaltrials.gov/study/NCT04383938"}
+    ],
+    "candidates": [
+      {"gene":"TP53","score":99,"supporting":78,"contradictory":3,"cell":"breast epithelium"},
+      {"gene":"MDM2","score":82,"supporting":34,"contradictory":2}
+    ],
+    "evidence_items": [
+      {"type":"publication","title":"TP53 + breast cancer PubMed search","url":"https://pubmed.ncbi.nlm.nih.gov/?term=TP53+breast+cancer"},
+      {"type":"dataset","title":"GEO search: TP53 breast cancer","url":"https://www.ncbi.nlm.nih.gov/geo/?term=TP53+breast+cancer"}
+    ],
+    "provenance": {
+      "trials": ["https://clinicaltrials.gov/study/NCT03268382","https://clinicaltrials.gov/study/NCT03072043","https://clinicaltrials.gov/study/NCT04383938"],
+      "publications": ["https://pubmed.ncbi.nlm.nih.gov/?term=TP53+breast+cancer"],
+      "datasets": ["https://www.ncbi.nlm.nih.gov/geo/?term=TP53+breast+cancer"]
+    },
+    "gaps": ["Few late-stage trials directly targeting TP53 in breast cancer","Need for biomarkers to stratify responders","Limited ADMET data for p53 reactivators"]
+  }
+  ,
+  "kras_lung_cancer": {
+    "qid": "kras_lung_cancer",
+    "query": "KRAS G12C + lung adenocarcinoma",
+    "evidence_score": 87,
+    "reproducibility": 81,
+    "biological_support": 88,
+    "clinical_evidence": 75,
+    "publications": 98,
+    "datasets": 12,
+    "mechanisms": ["Oncogenic RAS signalling","MAPK pathway activation","Metabolic rewiring"],
+    "strategies": ["Direct KRAS G12C inhibitors","Combination with SHP2 or MEK inhibitors","Immunotherapy combinations"],
+    "compounds": [
+      {"name":"Sotorasib (AMG 510)", "mechanism":"KRAS G12C covalent inhibitor", "phase":4},
+      {"name":"Adagrasib (MRTX849)", "mechanism":"KRAS G12C covalent inhibitor", "phase":3}
+    ],
+    "trials": [
+      {"id":"NCT03600883","title":"Sotorasib (AMG 510) in KRAS G12C mutant solid tumors (CodeBreaK 100)","status":"Completed","phase":"1/2","url":"https://clinicaltrials.gov/study/NCT03600883"}
+    ],
+    "candidates": [
+      {"gene":"KRAS","score":97,"supporting":64,"contradictory":5},
+      {"gene":"NRAS","score":56,"supporting":8,"contradictory":1}
+    ],
+    "evidence_items": [
+      {"type":"publication","id":"PMID:34096690","title":"Sotorasib for Lung Cancers with KRAS p.G12C Mutation (NEJM)","url":"https://pubmed.ncbi.nlm.nih.gov/34096690/"}
+    ],
+    "provenance": {
+      "trials": ["https://clinicaltrials.gov/study/NCT03600883"],
+      "publications": ["https://pubmed.ncbi.nlm.nih.gov/34096690/"]
+    },
+    "gaps": ["Resistance mechanisms emerging on monotherapy","Optimal combination partners still under study"]
+  },
+  "brca1_ovarian_cancer": {
+    "qid": "brca1_ovarian_cancer",
+    "query": "BRCA1 + ovarian cancer",
+    "evidence_score": 90,
+    "reproducibility": 86,
+    "biological_support": 92,
+    "clinical_evidence": 80,
+    "publications": 142,
+    "datasets": 22,
+    "mechanisms": ["Defective homologous recombination","Genomic instability","PARP dependency"],
+    "strategies": ["PARP inhibitors","Platinum-based chemotherapy","HRD biomarker stratification"],
+    "compounds": [
+      {"name":"Olaparib","mechanism":"PARP inhibitor","phase":4},
+      {"name":"Niraparib","mechanism":"PARP inhibitor","phase":4}
+    ],
+    "trials": [
+      {"id":"NCT01874353","title":"Olaparib maintenance in BRCA-mutated ovarian cancer (SOLO2)","status":"Completed","phase":"3","url":"https://clinicaltrials.gov/study/NCT01874353"}
+    ],
+    "candidates": [
+      {"gene":"BRCA1","score":98,"supporting":88,"contradictory":2}
+    ],
+    "evidence_items": [
+      {"type":"publication","id":"PMID:33743851","title":"SOLO2 final analysis: Olaparib maintenance (Lancet Oncol)","url":"https://pubmed.ncbi.nlm.nih.gov/33743851/"}
+    ],
+    "provenance": {
+      "trials": ["https://clinicaltrials.gov/study/NCT01874353"],
+      "publications": ["https://pubmed.ncbi.nlm.nih.gov/33743851/"]
+    },
+    "gaps": ["Biomarker thresholds for HRD testing","Long-term toxicity profiles"]
+  },
+  "pdl1_melanoma": {
+    "qid": "pdl1_melanoma",
+    "query": "PD-L1 + melanoma",
+    "evidence_score": 85,
+    "reproducibility": 80,
+    "biological_support": 83,
+    "clinical_evidence": 88,
+    "publications": 110,
+    "datasets": 16,
+    "mechanisms": ["Immune checkpoint evasion","T-cell exhaustion","Tumor microenvironment modulation"],
+    "strategies": ["PD-1/PD-L1 blockade","Combination immunotherapy","Biomarker-guided selection"],
+    "compounds": [
+      {"name":"Pembrolizumab","mechanism":"PD-1 antibody","phase":4},
+      {"name":"Nivolumab","mechanism":"PD-1 antibody","phase":4}
+    ],
+    "trials": [
+      {"id":"NCT01295827","title":"KEYNOTE-001: Pembrolizumab in advanced melanoma","status":"Completed","phase":"1","url":"https://clinicaltrials.gov/study/NCT01295827"}
+    ],
+    "candidates": [
+      {"gene":"CD274 (PD-L1)","score":90,"supporting":70,"contradictory":6}
+    ],
+    "evidence_items": [
+      {"type":"publication","id":"PMID:25034862","title":"Anti-PD-1 in ipilimumab-refractory melanoma (Lancet)","url":"https://pubmed.ncbi.nlm.nih.gov/25034862/"}
+    ],
+    "provenance": {
+      "trials": ["https://clinicaltrials.gov/study/NCT01295827"],
+      "publications": ["https://pubmed.ncbi.nlm.nih.gov/25034862/"]
+    },
+    "gaps": ["Predicting non-responders","Managing immune-related adverse events"]
+  }
+}

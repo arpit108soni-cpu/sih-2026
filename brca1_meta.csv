@@ -1,0 +1,5 @@
+cell_id,sample,condition
+C1,ovary_tumor_1,BRCA1_mutant
+C2,ovary_tumor_2,BRCA1_mutant
+C3,ovary_tumor_3,BRCA1_wildtype
+C4,ovary_tumor_4,BRCA1_mutant

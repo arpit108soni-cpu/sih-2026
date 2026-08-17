@@ -1,0 +1,6 @@
+gene,cell_1,cell_2,cell_3,cell_4
+KRAS,50,48,5,3
+NRAS,2,1,0,0
+EGFR,10,12,8,9
+GAPDH,900,920,940,910
+ACTB,700,710,690,705

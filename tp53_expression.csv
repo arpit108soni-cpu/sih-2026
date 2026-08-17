@@ -1,0 +1,6 @@
+gene,cell_A,cell_B,cell_C,cell_D
+TP53,5,2,0,3
+BRCA1,0,1,0,2
+MDM2,4,3,1,0
+GAPDH,1000,1100,980,1020
+ACTB,800,760,790,820
